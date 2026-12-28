@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="A simple offline personal to-do and tracker that works on desktop and mobile.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Personal Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="icon-192.png" alt="" width="36" height="36">
+        <div>
+          <h1>Personal Tracker</h1>
+          <p class="subtitle" id="todayLabel"></p>
+        </div>
+      </div>
+      <button type="button" id="installBtn" class="btn btn-primary btn-small" hidden>Install app</button>
+    </header>
+
+    <section class="stats" aria-label="Summary">
+      <div class="stat"><span class="stat-num" id="statOpen">0</span><span class="stat-label">Open</span></div>
+      <div class="stat"><span class="stat-num" id="statDue">0</span><span class="stat-label">Due / overdue</span></div>
+      <div class="stat"><span class="stat-num" id="statDone">0</span><span class="stat-label">Done</span></div>
+    </section>
+
+    <section class="card" aria-labelledby="addHeading">
+      <h2 id="addHeading" class="sr-only">Add a task</h2>
+      <form id="addForm" autocomplete="off">
+        <div class="field field-grow">
+          <label for="title">What needs to be done?</label>
+          <input id="title" name="title" type="text" placeholder="e.g. Renew passport" required maxlength="140">
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="category">Category</label>
+            <input id="category" name="category" type="text" list="categories" placeholder="General" maxlength="40">
+            <datalist id="categories">
+              <option value="Documents"></option>
+              <option value="Bills & Finance"></option>
+              <option value="Travel & Visa"></option>
+              <option value="Health"></option>
+              <option value="Home"></option>
+              <option value="Work"></option>
+              <option value="General"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="due">Due date</label>
+            <input id="due" name="due" type="date">
+          </div>
+          <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="notes">Notes <span class="optional">(optional)</span></label>
+          <input id="notes" name="notes" type="text" placeholder="Any extra detail..." maxlength="300">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Add task</button>
+          <button type="reset" class="btn btn-ghost">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="listHeading">
+      <div class="list-head">
+        <h2 id="listHeading">Tasks</h2>
+        <div class="segmented" role="tablist" aria-label="Filter by status">
+          <button type="button" class="seg active" data-filter="open" role="tab" aria-selected="true">Open</button>
+          <button type="button" class="seg" data-filter="all" role="tab" aria-selected="false">All</button>
+          <button type="button" class="seg" data-filter="done" role="tab" aria-selected="false">Done</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search tasks..." aria-label="Search tasks">
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="">All categories</option>
+        </select>
+      </div>
+
+      <ul id="taskList" class="task-list"></ul>
+      <p id="emptyState" class="empty" hidden>Nothing here yet. Add your first task above.</p>
+
+      <div class="list-footer">
+        <div class="data-actions">
+          <button type="button" id="exportBtn" class="btn btn-ghost btn-small">Export backup</button>
+          <button type="button" id="importBtn" class="btn btn-ghost btn-small">Import backup</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <button type="button" id="clearDoneBtn" class="btn btn-danger-ghost btn-small">Clear done</button>
+      </div>
+    </section>
+
+    <footer class="footer">Saved on this device only · Works offline</footer>
+  </div>
+
+  <dialog id="editDialog" class="dialog">
+    <form id="editForm" method="dialog">
+      <h2>Edit task</h2>
+      <div class="field">
+        <label for="editTitle">Task</label>
+        <input id="editTitle" type="text" required maxlength="140">
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="editCategory">Category</label>
+          <input id="editCategory" type="text" list="categories" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="editDue">Due date</label>
+          <input id="editDue" type="date">
+        </div>
+        <div class="field">
+          <label for="editPriority">Priority</label>
+          <select id="editPriority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="editNotes">Notes</label>
+        <input id="editNotes" type="text" maxlength="300">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" id="cancelEdit" class="btn btn-ghost">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
